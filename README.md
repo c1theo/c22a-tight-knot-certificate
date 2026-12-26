@@ -24,8 +24,8 @@ Four coupled upgrades produce the $+0.010$ uniform advance from $6.128$ to $6.13
 
 1. **Pure single-term flat-top subtraction kernel ($c_{2,\mathrm{sub}} = 0$):** Eliminates the secondary Gaussian subtraction kernel completely ($c_{2,\mathrm{sub}} = 0$, $e = 0$, $\phi_{\mathrm{mid}} = 1$), reducing the uniform crossing bound to the pure quartic $g(R) = M R^4 + b R^3 + t R^2 - d$ with zero exponential residual.
 2. **Lowered curvature cutoff and collapsed cubic slope ($M_s = \frac{251}{50} = 5.02$, $a = \frac{6359}{10000}$, $c_{1,\mathrm{sub}} = \frac{471}{500} = 0.942$, $\alpha_{\mathrm{th}} = \frac{11}{50} = 0.22$):** Lowers $M_s$ from $5.3$ to $5.02$, cuts the cubic boundary coefficient $b = \frac{16}{9\pi^2}(M_s - H)$ by $25\times$ (from $0.00772$ down to $0.00030$), and reduces $D_{\mathrm{bdry}}$ from $0.1805$ to $0.1617$, certified over all $k > 0$ via exact Legendre-Bessel series ($N_W = 28$ in V1, $N_W = 30$ in V2, $k_0 < 9/2$, $t_{\max} = 81/16$, $K_{\mathrm{tail}} = 12$).
-3. **Jointly optimized 18-scale $L=1$ and 5-scale $L=2$ Gaussian convolution virial:** Replaces the legacy 14+3 virial of `v2`/`v3` ($m_{00} \le 1.641069$, asymptotic limit $6.1376$) with a cutting-plane optimized 18-scale $L=1$ (scales in $[1/40, 16]$) and 5-scale positive $L=2$ (scales in $[1/50, 1/4]$) virial achieving $m_{00} \le 1.638821$ (asymptotic limit $6.143945$, surpassing `[VK2026]`'s asymptotic constant $6.1410$), with certified $P_{\mathrm{mon}}(u) > 0$ on $[0, \infty)$, adaptive $n_2 \le 0.06334$, $E_{\mathrm{ball}, k^2} \le 0.08583$, and full Riesz admissibility $K_R'(s) < 0$ for all $s > 0$ and $R \ge R_{\min} = 211/100$ (including exact 4-IBP tail on $[50, \infty)$).
-4. **Tighter monotone self-tube discretization and short-radius cutoff ($R_{\min} = \frac{211}{100}$, $R_{\mathrm{cut3}} = \frac{23}{10}$):** Refines the monotone 2D Fary-Milnor self-tube lower bound to $120 \times 180 \times 120$ in V1 ($C_{\mathrm{FM}}(251/50) \ge 1.052332$, max excess fraction $\le 0.1064$) and an independent $128 \times 192 \times 128$ grid in V2 ($C_{\mathrm{FM}}(251/50) \ge 1.054991$, max excess fraction $\le 0.1058$), lifting $d = 4\pi C_{\mathrm{FM}} + \dots$ from $12.63$ to $13.23+$ and raising short-radius exclusion to $R_{\mathrm{cut3}} = 23/10$ ($g(23/10) \le 34.4 < 12\pi \approx 37.699$).
+3. **Jointly optimized 18-scale $L=1$ and 5-scale $L=2$ Gaussian convolution virial:** Replaces the legacy 14+3 virial of `v2`/`v3` ($m_{00} \le 1.641070$, asymptotic limit $\approx 6.1376$) with a cutting-plane optimized 18-scale $L=1$ (scales in $[1/40, 16]$) and 5-scale positive $L=2$ (scales in $[1/50, 1/4]$) virial achieving $m_{00} \le 1.638822$ (asymptotic limit $\approx 6.143945$, surpassing `[VK2026]`'s asymptotic constant $6.1410$), with certified $P_{\mathrm{mon}}(u) > 0$ on $[0, \infty)$, adaptive $n_2 \le 0.06335$, $E_{\mathrm{ball}, k^2} \le 0.08584$, and full Riesz admissibility $K_R'(s) < 0$ for all $s > 0$ and $R \ge R_{\min} = 211/100$ (including exact 4-IBP tail on $[50, \infty)$).
+4. **Tighter monotone self-tube discretization and short-radius cutoff ($R_{\min} = \frac{211}{100}$, $R_{\mathrm{cut3}} = \frac{23}{10}$):** Refines the monotone 2D Fary-Milnor self-tube lower bound to $120 \times 180 \times 120$ in V1 ($C_{\mathrm{FM}}(251/50) \ge 1.052332$, max excess fraction $\le 0.1065$) and an independent $128 \times 192 \times 128$ grid in V2 ($C_{\mathrm{FM}}(251/50) \ge 1.054991$, max excess fraction $\le 0.1059$), lifting $d = 4\pi C_{\mathrm{FM}} + \dots$ from $12.63$ to $13.23+$ and raising short-radius exclusion to $R_{\mathrm{cut3}} = 23/10$ ($g(23/10) \le 34.4 < 12\pi \approx 37.699$).
 
 ## Independent Dual Zero-Float Verification
 
@@ -57,14 +57,14 @@ python3 -B test_negative_controls.py
 
 ### Verified Results Summary
 
-- **AST Audit:** PASS (`verify_c22a_v1.py`: 66 defs, `math` banned; `verify_c22a_v2.py`: 78 defs, `fractions`/`ast`/`re`/`math` banned; `0` floats, `0` `ast.Div`, `0` `assert`, `0` shared helpers outside `main`).
+- **AST Audit:** PASS (`verify_c22a_v1.py`: 67 defs, `math` banned; `verify_c22a_v2.py`: 79 defs, `fractions`/`ast`/`re`/`math` banned; `0` floats, `0` `ast.Div`, `0` `assert`, `0` shared helpers outside `main`).
 - **WR Certificate (`cert_c22a_col2026.json`, $C_{22a} \ge 3069/500 = 6.138$):**
-  - V1 (`-B -O -I -S`, `272.0s`): PASS, `C_FM(251/50) >= 1.052332`, `m00 <= 1.638821`, `n2 <= 0.06334`, `ex_k2 <= 0.08583`, certified `min_ratio >= 6.138036 > 6.138`.
-  - V2 (`-B -O -I -S`, `293.6s`): PASS, `C_FM(251/50) >= 1.054991`, `m00 <= 1.638821`, `n2 <= 0.06334`, `ex_k2 <= 0.08583`, certified `min_ratio >= 6.138063 > 6.138`.
+  - V1 (`-B -O -I -S`, `290.6s`): PASS, `C_FM(251/50) >= 1.052332`, `max_frac <= 0.1065`, `m00 <= 1.638822`, `n2 <= 0.06335`, `ex_k2 <= 0.08584`, certified `min_ratio >= 6.138036 > 6.138`.
+  - V2 (`-B -O -I -S`, `314.7s`): PASS, `C_FM(251/50) >= 1.054991`, `max_frac <= 0.1059`, `m00 <= 1.638822`, `n2 <= 0.06335`, `ex_k2 <= 0.08584`, certified `min_ratio >= 6.138063 > 6.138`.
 - **Positive Control (`cert_c22a_posctrl_tir2026.json`, unmodified `[Tir2026-22a-v3]` $C_{22a} \ge 766/125 = 6.128$):**
-  - V1 (`-B -O -I -S`, `96.5s`): PASS, `C_FM(53/10) >= 1.048203`, `m00 <= 1.641069`, `min_ratio >= 6.129050`.
-  - V2 (`-B -O -I -S`, `119.4s`): PASS, `C_FM(53/10) >= 1.050877`, `m00 <= 1.641069`, `min_ratio >= 6.129061`.
-- **80/100-Digit `mpmath` Cross-Check:** PASS (`0` elementary/boundary enclosure violations at 100 digits across V1 and V2; 80-digit full theorem parity `min_ratio = 6.138408`, `asymp = 6.143945`, `m00 = 1.63882191005`).
+  - V1 (`-B -O -I -S`, `94.9s`): PASS, `C_FM(53/10) >= 1.048203`, `max_frac <= 0.1124`, `m00 <= 1.641070`, `min_ratio >= 6.129050`.
+  - V2 (`-B -O -I -S`, `121.8s`): PASS, `C_FM(53/10) >= 1.050877`, `max_frac <= 0.1118`, `m00 <= 1.641070`, `min_ratio >= 6.129061`.
+- **80/100-Digit `mpmath` Cross-Check:** PASS (`0` elementary/boundary/straddling-power/directional-rounding enclosure violations at 100 digits across V1 and V2; 80-digit full theorem parity `min_ratio = 6.138408`, `asymp = 6.143945`, `m00 = 1.63882191005`).
 - **Negative Controls:** `20/20` hostile mutations rejected on exact intended branches by BOTH V1 and V2 under `-B -O -I -S`.
 
 ## Files & SHA-256 Manifest
@@ -73,10 +73,10 @@ All files below use LF (`\n`, `CR=0`) line endings:
 
 - `cert_c22a_col2026.json` (`2,145 B`, SHA-256 `4b1c832827413d28050d1d8e8b0ab2db9ebb0e47f2f205aebe5b53b2004ca72f`): Exact rational WR certificate ($C_{22a} \ge 3069/500 = 6.138$).
 - `cert_c22a_posctrl_tir2026.json` (`818 B`, SHA-256 `2b56459385bf11f6e957fb4cb74ca76d6dd02844522dc1e2fdbb596ad3f695c9`): Unmodified `[Tir2026-22a-v3]` positive control ($C_{22a} \ge 766/125 = 6.128$).
-- `verify_c22a_v1.py` (`81,566 B`, SHA-256 `6d1c7605b23153896af9e7cf6c3f9608d9ce7a73a32a590d06809cf20a8c0700`): Independent 128-bit binary fixed-point zero-float verifier V1 (`math` banned).
-- `verify_c22a_v2.py` (`81,952 B`, SHA-256 `4be9588718530357be1ff5c0e5910dfc7dce252af8a8e74179e5b7a0f0b3ee6e`): Orthogonal 144-bit binary fixed-point zero-float verifier V2 (`fractions`/`ast`/`re`/`math` banned).
+- `verify_c22a_v1.py` (`81,910 B`, SHA-256 `b769bf67b4a49ab412d44d05833d0ef2f888bc8154825332f00129da09238747`): Independent 128-bit binary fixed-point zero-float verifier V1 (`math` banned).
+- `verify_c22a_v2.py` (`82,327 B`, SHA-256 `920fc0b74b9a67283b84b1d3b849b8fc75329133cb9d1072745de3d2b6431ed4`): Orthogonal 144-bit binary fixed-point zero-float verifier V2 (`fractions`/`ast`/`re`/`math` banned).
 - `audit_verifiers_ast.py` (`3,335 B`, SHA-256 `973bc9511a2a54678036346ae02d00de87558bd23887aaf043e730e6467bf30e`): Static AST zero-float / zero-`ast.Div` / zero-`assert` / zero-shared-helper auditor.
-- `crosscheck_mpmath_80.py` (`12,974 B`, SHA-256 `db41cde4da30a6c53558f9773dbf7c5a7a7a12736b504d0cc1faf0a4e04966aa`): 100-digit elementary/boundary enclosure audit + 80-digit theorem cross-check.
+- `crosscheck_mpmath_80.py` (`14,614 B`, SHA-256 `ff8cd6be9677a41c27602008922114d3e485491f3ed26d4505ae5b7a2ec87a91`): 100-digit elementary/boundary enclosure audit + 80-digit theorem cross-check.
 - `test_negative_controls.py` (`9,464 B`, SHA-256 `6e90af163176e9e589586a4d70b9f9c11029a11360f6c894bb30fc5526b7666c`): 20/20 hostile negative-control suite against both V1 and V2 under `-B -O -I -S`.
 
 ## Attribution & AI Disclosure

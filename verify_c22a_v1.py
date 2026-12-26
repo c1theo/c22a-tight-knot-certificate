@@ -72,12 +72,21 @@ def v1_qdiv(a, b):
 
 
 def v1_fmt(v, digits=6):
-    sign = "-" if v < 0 else ""
-    av = -v if v < 0 else v
-    ip = av >> V1_BITS
-    rem = av - (ip << V1_BITS)
-    frac = (rem * (10 ** digits)) >> V1_BITS
-    return f"{sign}{ip}.{frac:0{digits}d}"
+    """Downward-rounded (floor toward -inf) decimal string for >= lower bounds."""
+    scale = 10 ** digits
+    scaled = (v * scale) >> V1_BITS
+    sign = "-" if scaled < 0 else ""
+    av = -scaled if scaled < 0 else scaled
+    return f"{sign}{av // scale}.{av % scale:0{digits}d}"
+
+
+def v1_fmt_hi(v, digits=6):
+    """Upward-rounded (ceil toward +inf) decimal string for <= upper bounds."""
+    scale = 10 ** digits
+    scaled = -((-(v * scale)) >> V1_BITS)
+    sign = "-" if scaled < 0 else ""
+    av = -scaled if scaled < 0 else scaled
+    return f"{sign}{av // scale}.{av % scale:0{digits}d}"
 
 
 def v1_sec(ns):
@@ -203,9 +212,9 @@ def v1_pow(a, n):
     if a.hi <= 0:
         return v1_neg(v1_pow(v1_neg(a), n))
     sh = (n - 1) * V1_BITS
-    lo = -((-(((-a.lo) ** n))) >> sh)
-    hi = -((-(a.hi ** n)) >> sh)
-    return V1Iv(-hi if lo > 0 else -(((-a.lo) ** n + (1 << sh) - 1) >> sh), hi)
+    lo_mag = ((-a.lo) ** n + (1 << sh) - 1) >> sh
+    hi_mag = -((-(a.hi ** n)) >> sh)
+    return V1Iv(-lo_mag, hi_mag)
 
 
 def v1_sqrt(a):
@@ -840,7 +849,7 @@ def v1_certify_fm(Ms_q):
     c_fm_lo = V1Iv(v1_add(fm_free_lo, delta_ext_lo).lo)
     print(
         f"[V1 Module 1] Fary-Milnor/Fenchel PASS ({v1_sec(monotonic_ns() - t0)}): "
-        f"C_FM({Ms_q}) >= {v1_fmt(c_fm_lo.lo, 6)}, max_frac <= {v1_fmt(max_frac_iv.hi, 4)}",
+        f"C_FM({Ms_q}) >= {v1_fmt(c_fm_lo.lo, 6)}, max_frac <= {v1_fmt_hi(max_frac_iv.hi, 4)}",
         flush=True,
     )
     return {"c_fm_lo": c_fm_lo, "max_frac_hi": max_frac_iv}
@@ -1964,7 +1973,7 @@ def v1_certify_package(pkg):
 
     print(
         f"[V1 Module 3] Virial + Riesz PASS ({v1_sec(monotonic_ns() - t0)}): "
-        f"m00<={v1_fmt(m00.hi, 6)}, n2<={v1_fmt(n2_iv.hi, 5)}, ex_k2<={v1_fmt(ex_ball_k2.hi, 5)}, "
+        f"m00<={v1_fmt_hi(m00.hi, 6)}, n2<={v1_fmt_hi(n2_iv.hi, 5)}, ex_k2<={v1_fmt_hi(ex_ball_k2.hi, 5)}, "
         f"Pmon_bins={bins_mon}, Riesz_bins={bins_r}, min_r>={v1_fmt(min_r_min, 5)}",
         flush=True,
     )
@@ -2141,9 +2150,9 @@ def main():
 
     elapsed = v1_sec(monotonic_ns() - t_start)
     print(
-        f"\nV1 PASS ({elapsed}): {cert_path.name} -> C_22a >= {target_q} ({v1_fmt(v1_rat(target_q).lo, 4)}), "
+        f"\nV1 PASS ({elapsed}): {cert_path.name} -> C_22a >= {target_q}, "
         f"min_ratio >= {v1_fmt(thm_res['min_ratio_lo'], 6)}, "
-        f"C_FM >= {v1_fmt(fm_res['c_fm_lo'].lo, 6)}, m00 <= {v1_fmt(pkg_res['m00'].hi, 6)}, "
+        f"C_FM >= {v1_fmt(fm_res['c_fm_lo'].lo, 6)}, m00 <= {v1_fmt_hi(pkg_res['m00'].hi, 6)}, "
         f"SM_bins={sm_res['bins_low']}+{sm_res['bins_high']}",
         flush=True,
     )

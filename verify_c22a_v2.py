@@ -137,12 +137,21 @@ def q2_rstr(a):
 
 
 def q2_fmt(v, digits=6):
-    sign = "-" if v < 0 else ""
-    av = -v if v < 0 else v
-    ip = av >> Q2_BITS
-    rem = av - (ip << Q2_BITS)
-    frac = (rem * (10 ** digits)) >> Q2_BITS
-    return f"{sign}{ip}.{frac:0{digits}d}"
+    """Downward-rounded (floor toward -inf) decimal string for >= lower bounds."""
+    scale = 10 ** digits
+    scaled = (v * scale) >> Q2_BITS
+    sign = "-" if scaled < 0 else ""
+    av = -scaled if scaled < 0 else scaled
+    return f"{sign}{av // scale}.{av % scale:0{digits}d}"
+
+
+def q2_fmt_hi(v, digits=6):
+    """Upward-rounded (ceil toward +inf) decimal string for <= upper bounds."""
+    scale = 10 ** digits
+    scaled = -((-(v * scale)) >> Q2_BITS)
+    sign = "-" if scaled < 0 else ""
+    av = -scaled if scaled < 0 else scaled
+    return f"{sign}{av // scale}.{av % scale:0{digits}d}"
 
 
 def q2_elapsed(ns):
@@ -904,7 +913,7 @@ def q2_run_fm(Ms_r):
     c_fm_lo = Q2Box(q2_add(fm_free_lo, delta_ext_lo).lo)
     print(
         f"[V2 Module 1] Fary-Milnor/Fenchel PASS ({q2_elapsed(monotonic_ns() - t0)}): "
-        f"C_FM({q2_rstr(Ms_r)}) >= {q2_fmt(c_fm_lo.lo, 6)}, max_frac <= {q2_fmt(max_frac_b.hi, 4)}",
+        f"C_FM({q2_rstr(Ms_r)}) >= {q2_fmt(c_fm_lo.lo, 6)}, max_frac <= {q2_fmt_hi(max_frac_b.hi, 4)}",
         flush=True,
     )
     return {"c_fm_lo": c_fm_lo, "max_frac_hi": max_frac_b}
@@ -2026,7 +2035,7 @@ def q2_run_package(pkg):
 
     print(
         f"[V2 Module 3] Virial + Riesz PASS ({q2_elapsed(monotonic_ns() - t0)}): "
-        f"m00<={q2_fmt(m00.hi, 6)}, n2<={q2_fmt(n2_iv.hi, 5)}, ex_k2<={q2_fmt(ex_ball_k2.hi, 5)}, "
+        f"m00<={q2_fmt_hi(m00.hi, 6)}, n2<={q2_fmt_hi(n2_iv.hi, 5)}, ex_k2<={q2_fmt_hi(ex_ball_k2.hi, 5)}, "
         f"Pmon_bins={bins_mon}, Riesz_bins={bins_r}, min_r>={q2_fmt(min_r_min, 5)}",
         flush=True,
     )
@@ -2197,9 +2206,9 @@ def main():
 
     elapsed = q2_elapsed(monotonic_ns() - t_start)
     print(
-        f"\nV2 PASS ({elapsed}): {cert_path.name} -> C_22a >= {q2_rstr(target_r)} ({q2_fmt(q2_box(target_r).lo, 4)}), "
+        f"\nV2 PASS ({elapsed}): {cert_path.name} -> C_22a >= {q2_rstr(target_r)}, "
         f"min_ratio >= {q2_fmt(thm_res['min_ratio_lo'], 6)}, "
-        f"C_FM >= {q2_fmt(fm_res['c_fm_lo'].lo, 6)}, m00 <= {q2_fmt(pkg_res['m00'].hi, 6)}, "
+        f"C_FM >= {q2_fmt(fm_res['c_fm_lo'].lo, 6)}, m00 <= {q2_fmt_hi(pkg_res['m00'].hi, 6)}, "
         f"SM_bins={sm_res['bins_low']}+{sm_res['bins_high']}",
         flush=True,
     )

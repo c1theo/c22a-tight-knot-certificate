@@ -161,6 +161,35 @@ def audit_100dig_enclosures():
             check_enclosure(f"V1_osc({pk},{beta_q})", r1.lo, r1.hi, v1.V1_BITS, tr)
             check_enclosure(f"V2_osc({pk},{beta_q})", r2.lo, r2.hi, v2.Q2_BITS, tr)
 
+    # 6. Straddling-interval odd-power regression tests (a.lo < 0 < a.hi)
+    for (la, lb, ha, hb, exp_n) in [
+        (-2, 1, 1, 1, 3),
+        (-3, 2, 1, 2, 3),
+        (-2, 1, 1, 1, 5),
+        (-1, 3, 2, 1, 3),
+        (-5, 3, 4, 3, 7),
+    ]:
+        iv1 = v1.V1Iv(v1.v1_rat(Q(la, lb)).lo, v1.v1_rat(Q(ha, hb)).hi)
+        iv2 = v2.Q2Box(v2.q2_box((la, lb)).lo, v2.q2_box((ha, hb)).hi)
+        p1 = v1.v1_pow(iv1, exp_n)
+        p2 = v2.q2_pow(iv2, exp_n)
+        lo_mp = (mp.mpf(la) / lb) ** exp_n
+        hi_mp = (mp.mpf(ha) / hb) ** exp_n
+        check_enclosure(f"V1_strad_pow({la}/{lb},{ha}/{hb})^{exp_n}_lo", p1.lo, p1.hi, v1.V1_BITS, lo_mp)
+        check_enclosure(f"V1_strad_pow({la}/{lb},{ha}/{hb})^{exp_n}_hi", p1.lo, p1.hi, v1.V1_BITS, hi_mp)
+        check_enclosure(f"V2_strad_pow({la}/{lb},{ha}/{hb})^{exp_n}_lo", p2.lo, p2.hi, v2.Q2_BITS, lo_mp)
+        check_enclosure(f"V2_strad_pow({la}/{lb},{ha}/{hb})^{exp_n}_hi", p2.lo, p2.hi, v2.Q2_BITS, hi_mp)
+
+    # 7. Outward-rounded decimal formatter checks (v1_fmt / v1_fmt_hi and q2_fmt / q2_fmt_hi)
+    for num, den, digs in [(163882191, 100000000, 6), (63346589, 1000000000, 5), (85831268, 1000000000, 5)]:
+        t_mp = mp.mpf(num) / den
+        i1 = v1.v1_rat(Q(num, den))
+        i2 = v2.q2_box((num, den))
+        if not (mp.mpf(v1.v1_fmt(i1.lo, digs)) <= t_mp <= mp.mpf(v1.v1_fmt_hi(i1.hi, digs))):
+            raise RuntimeError(f"V1 fmt directional rounding failure on {num}/{den}")
+        if not (mp.mpf(v2.q2_fmt(i2.lo, digs)) <= t_mp <= mp.mpf(v2.q2_fmt_hi(i2.hi, digs))):
+            raise RuntimeError(f"V2 fmt directional rounding failure on {num}/{den}")
+
     print("  100-DIGIT ELEMENTARY & BOUNDARY ENCLOSURE AUDIT: ALL PASS (0 violations)!", flush=True)
 
 
