@@ -1,4 +1,16 @@
-# Certified Uniform Lower Bound $C_{22a} \ge \frac{3069}{500} = 6.138$
+# [RETRACTED] Certified Uniform Lower Bound $C_{22a} \ge \frac{3069}{500} = 6.138$
+
+> **RETRACTED (30 Dec 2026):** This claimed lower bound ($C_{22a} \ge 3069/500 = 6.138$, previously merged in `teorth/optimizationproblems` PR `#1529` as `[Col2026-22a]`) is **invalid** and has been retracted following [teorth/optimizationproblems#1641](https://github.com/teorth/optimizationproblems/issues/1641) (reported by Andrew Adams Schoen).
+>
+> **Root cause:** Both `verify_c22a_v1.py` (`v1_build_W_exact`, lines 861-885) and `verify_c22a_v2.py` (`q2_build_W_table`, lines 925-951) inherited the `[Tir2026-22a-v3]` tube-transform coefficient bug: they projected $(1 - u^2)^n$ onto $P_{2\ell}(u)$ instead of projecting $q_n(u) = (1 - u^2)^n + 2nu \int_0^u (1 - t^2)^{n-1}\,dt$ onto $P_\ell(2u^2 - 1)$. Under the corrected expansion (which yields $W_{0,0} = 1$, $W_{0,1} = -3/4$, $W_{1,1} = -1/4$ and satisfies the closed-circle check at $u = 0$), the certificate `cert_c22a_col2026.json` ($M_s = 251/50$, $a = 6359/10000$, $c_{1,\mathrm{sub}} = 471/500$, $c_{2,\mathrm{sub}} = 0$) fails immediately:
+> - At $k = 1$: $w_0(1) \approx 0.822101$, $\alpha(1) \approx 0.880101$, $\hat{h}(1) \approx 4.951261$; constant-mode $\mathrm{LHS} \approx 9.994431 < 11.401176 \approx \mathrm{RHS}$ (margin $-1.406746$); full $D_{\mathrm{eff}}(1) \approx 0.652442$, $\mathrm{LHS} \approx 9.648274 < 11.401176$ (margin $-1.752903$).
+> - Across $k \in (0, k_0)$ ($k_0 \approx 3.932113$): $F(k)$ turns negative by $k \approx 0.0006$ and $D_{\mathrm{eff}}(k)$ turns negative by $k \approx 2.2881$.
+>
+> All original files and commit `34333b2` are preserved unmodified below as a transparent audit record. Thank you to Andrew Adams Schoen and Terence Tao for catching and flagging this error.
+
+---
+
+## Original README (Archived for Audit Transparency)
 
 ## Theorem
 
